@@ -13,6 +13,8 @@ Install:
 """
 
 import os
+import pytest
+import math
 from ragas import evaluate
 from ragas.metrics import faithfulness, answer_relevancy
 from datasets import Dataset
@@ -23,7 +25,8 @@ from ragas.embeddings import LangchainEmbeddingsWrapper
 
 
 def test_faithfulness_and_relevancy_groq():
-    assert os.environ.get("GROQ_API_KEY"), "Set GROQ_API_KEY before running this test."
+    if not os.environ.get("GROQ_API_KEY"):
+        pytest.skip("GROQ_API_KEY is not configured")
 
     evaluator_llm = LangchainLLMWrapper(ChatGroq(model="llama-3.3-70b-versatile"))
     evaluator_embeddings = LangchainEmbeddingsWrapper(
@@ -49,5 +52,7 @@ def test_faithfulness_and_relevancy_groq():
 
     print(result)
 
-    assert result["faithfulness"] > 0.8, "La respuesta no está bien sustentada en el contexto"
-    assert result["answer_relevancy"] > 0.7, "La respuesta no es suficientemente relevante a la pregunta"
+    scores = result.to_pandas().iloc[0]
+    assert all(math.isfinite(float(scores[k])) for k in ("faithfulness", "answer_relevancy"))
+    assert scores["faithfulness"] > 0.8, "La respuesta no está bien sustentada en el contexto"
+    assert scores["answer_relevancy"] > 0.7, "La respuesta no es suficientemente relevante a la pregunta"
