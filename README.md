@@ -49,3 +49,7 @@ GitHub Actions installs dependencies, checks dependency consistency, and runs py
 [RAG Evaluator](https://github.com/ViviDickens/rag_evaluator) — API-based orchestration of RAGAS, DeepEval and LangSmith.
 
 **Author:** Viviana Pérez — SDET | QA Automation | AI Quality Engineering
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
